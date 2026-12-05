@@ -13,7 +13,7 @@ function applyRecurring(){var now=new Date(),ch=false;
 
 // 정기 결제 위젯(mnR): 목록과 추가 버튼
 function renderRecurring(){var b=$("mnR");b.innerHTML="";var hd=el("div","row"),ad=el("button","sm","+ 추가"),t=el("b",null,"정기 결제");t.style.flex="1";ad.onclick=function(){openRecurring(null)};hd.append(t,ad);b.appendChild(hd);
- if(!db.recurring.length){b.appendChild(el("p","sub","매달 나가는 돈(구독, 월세 등)을 등록하면 정해진 날짜에 가계부에 자동으로 입력돼요."));return}
+ if(!db.recurring.length){b.appendChild(el("p","sub","매달 나가는 돈(구독, 월세)은 + 추가로 등록하면 자동 입력돼요."));return}
  var tot=db.recurring.filter(function(r){return r.type==="exp"}).reduce(function(a,r){return a+r.amt},0);b.appendChild(el("div","sub","매달 지출 합계 "+won(tot)));
  db.recurring.slice().sort(function(a,c){return a.day-c.day}).forEach(function(r){var row=el("div","me"),c=catOf(r.type,r.cat),dot=el("span");dot.style.cssText="width:10px;height:10px;border-radius:3px;flex:none;background:"+c.color;
   var a=el("b",null,(r.type==="exp"?"-":"+")+won(r.amt));a.style.color=r.type==="exp"?"#e5484d":"#46a758";row.style.cursor="pointer";row.onclick=function(){openRecurring(r)};row.append(dot,el("span","n","매월 "+r.day+"일 · "+r.name),a);b.appendChild(row)})}

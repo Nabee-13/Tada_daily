@@ -68,4 +68,19 @@ function renderAnn(){var b=$("anP");b.innerHTML="";if(!anM)anM=new Date(cur.getF
  calDays(y,mo).forEach(function(cd){var dt=cd.dt,k=key(dt),box=el("div","md"+(cd.out?" out":"")+(k===key(new Date())?" tdy":""));box.appendChild(el("span","n",String(dt.getDate())));
   if(!cd.out)annivOn(dt,true).forEach(function(a){var p=annivPos(a,dt),s=el("span","an"+(p.n>1?" rg":"")+(a.only?" only":""),a.n);s.style.color=a.color;if(p.n>1)s.style.background=a.color+"26";s.title=a.n+(p.n>1?" ("+p.i+"/"+p.n+"일째)":"");s.onclick=function(e){e.stopPropagation();openAnniv(a)};box.appendChild(s)});
   box.onclick=function(){openAnniv(null,k)};g.appendChild(box)});
- b.append(hd,g,annivBox())}
+ var nx0=db.annivs.map(function(q){return{a:q,w:annivWhen(q)}}).filter(function(q){return q.w}).sort(function(x,y){return x.w.d-y.w.d})[0],nt=null;
+ if(nx0){nt=el("div","achip",nx0.a.n+" · "+(nx0.w.prog&&nx0.w.d<0?"진행 중":nx0.w.d===0?"D-day":"D-"+nx0.w.d)+" ("+annivDate(nx0.a)+")");nt.style.borderColor=nt.style.color=nx0.a.color;nt.style.marginBottom="12px";nt.style.display="inline-block"}
+ if(nt)b.appendChild(nt);
+ b.append(hd,g,annivMonths(),annivBox())}
+// 그 달에 걸리는 기념일: [{a,s:첫 날,e:마지막 날}] (날짜 순)
+function annivInMonth(y,m){var last=new Date(y,m+1,0).getDate(),by={};
+ for(var d=1;d<=last;d++){annivOn(new Date(y,m,d),true).forEach(function(a){var o=by[a.id]||(by[a.id]={a:a,s:d,e:d});o.e=d})}
+ return Object.keys(by).map(function(k){return by[k]}).sort(function(x,y){return x.s-y.s})}
+// 월별 블록: 1월~12월 12칸, 각 달의 기념일을 나열 (달 이름을 누르면 위 달력이 그 달로)
+function annivMonths(){var y=anM.getFullYear(),w=el("div","syncbox"),hd=el("div","row"),pv=el("button","sm","‹"),nx=el("button","sm","›"),tt=el("b",null,y+"년 월별 기념일"),g=el("div","amg"),nowM=new Date();tt.style.flex="1";
+ pv.onclick=function(){anM=new Date(y-1,anM.getMonth(),1);renderAnn()};nx.onclick=function(){anM=new Date(y+1,anM.getMonth(),1);renderAnn()};hd.append(tt,pv,nx);w.appendChild(hd);
+ for(var m=0;m<12;m++)(function(m){var L=annivInMonth(y,m),c=el("div","amc"+(nowM.getFullYear()===y&&nowM.getMonth()===m?" now":"")+(anM.getMonth()===m?" sel":"")),h=el("button","amh",(m+1)+"월");
+  h.onclick=function(){anM=new Date(y,m,1);renderAnn()};if(L.length){var n=el("span","amn",String(L.length));h.appendChild(n)}c.appendChild(h);
+  L.forEach(function(q){var r=el("button","ami"),d=el("i");d.style.background=q.a.color;r.append(d,el("span","amd",q.s===q.e?q.s+"일":q.s+"~"+q.e+"일"),el("span","amt",q.a.n));r.onclick=function(){openAnniv(q.a)};c.appendChild(r)});
+  if(!L.length)c.appendChild(el("span","sub","-"));g.appendChild(c)})(m);
+ w.appendChild(g);return w}

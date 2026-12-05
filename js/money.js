@@ -5,6 +5,18 @@ function won(n){return n.toLocaleString("ko-KR")+"원"}
 // 가계부 카테고리 찾기 (kind: exp 지출 / inc 수입)
 function catOf(k,id){return db.cats[k].filter(function(c){return c.id===id})[0]||{id:"",name:"미분류",color:"#6e7781"}}
 // 가계부 화면 전체 (요약, 입력폼, 캘린더, 분포, 내역)
+var mDist="exp";   // 분포 위젯이 보여주는 종류(지출/수입)
+// 가계부 기록 한 건 수정 팝업: 구분·날짜·금액·카테고리·메모를 고치거나 삭제한다
+function openMoneyEdit(e){var ov=$("ov");ov.hidden=false;ov.innerHTML="";var card=el("div","card"),st={type:e.type},seg=el("div","seg"),dt=el("input"),am=el("input"),cs=el("select"),me=el("input");
+ dt.type="date";dt.value=e.date;am.type="number";am.inputMode="numeric";am.value=e.amt;me.placeholder="메모";me.value=e.memo||"";
+ var fill=function(){cs.innerHTML="";db.cats[st.type].forEach(function(c){var o=el("option",null,c.name);o.value=c.id;cs.appendChild(o)});var o0=el("option",null,"미분류");o0.value="";cs.appendChild(o0);cs.value=(st.type===e.type)?e.cat:""};
+ var drawSeg=function(){seg.innerHTML="";[["exp","지출"],["inc","수입"]].forEach(function(p){var b=el("button",st.type===p[0]?"on":"",p[1]);b.onclick=function(){st.type=p[0];drawSeg();fill()};seg.appendChild(b)})};drawSeg();fill();
+ var b=el("div","btns"),cc=el("button",null,"취소"),ok=el("button",null,"저장"),del=el("button","del","삭제");cc.onclick=function(){ov.hidden=true};ok.style.background="var(--ac)";ok.style.color="#fff";
+ ok.onclick=function(){var a=Math.round(+am.value);if(!(a>0)){am.focus();return}e.type=st.type;e.date=dt.value||e.date;e.amt=a;e.cat=cs.value;e.memo=me.value.trim();save();ov.hidden=true;render()};
+ del.onclick=function(){ask("이 기록을 삭제할까요?",function(){var rr=db.recurring.filter(function(q){return q.id===e.rid})[0];if(rr)(rr.skip=rr.skip||[]).push(e.date.slice(0,7));   /* 자동 입력된 기록을 지우면 그 달은 다시 만들지 않는다 */
+  db.money=db.money.filter(function(z){return z!==e});save();ov.hidden=true;render()})};
+ b.append(del,cc,ok);card.append(el("b",null,"가계부 기록 수정"),seg,dt,am,cs,me);if(e.rid)card.appendChild(el("span","sub","정기 결제로 자동 입력된 기록이에요. 정기 결제 자체를 고치면 이 기록도 다시 맞춰져요."));card.appendChild(b);
+ ov.appendChild(card);ov.onclick=function(ev){if(ev.target===ov)ov.hidden=true}}
 function renderMoney(){
  var box=$("moneyS");box.innerHTML="";var mk=cur.getFullYear()+"-"+String(cur.getMonth()+1).padStart(2,"0");
  var L=db.money.filter(function(e){return mSub==="day"?e.date===key(cur):e.date.slice(0,7)===mk});
@@ -21,7 +33,7 @@ function renderMoney(){
  var am=el("input");am.type="number";am.inputMode="numeric";am.min=0;am.placeholder="금액(원)";
  var cs=el("select");db.cats[mType].forEach(function(c){var o=el("option",null,c.name);o.value=c.id;cs.appendChild(o)});
  var o0=el("option",null,"미분류");o0.value="";cs.appendChild(o0);if(lastCat[mType]!==null)cs.value=lastCat[mType];cs.onchange=function(){lastCat[mType]=cs.value};
- var nc=el("button","sm","+ 카테고리"),ed=el("button","sm","✎");nc.onclick=function(){openModal(null,mType)};
+ var nc=el("button","sm","＋"),ed=el("button","sm","✎");nc.title="카테고리 추가";ed.title="카테고리 수정";nc.onclick=function(){openModal(null,mType)};
  ed.onclick=function(){var c=db.cats[mType].filter(function(x){return x.id===cs.value})[0];if(c)openModal(c,mType)};
  var cw=el("div","row");cw.append(nc,ed);
  var me=el("input");me.placeholder="메모 (선택)";
@@ -31,23 +43,25 @@ function renderMoney(){
   mDate=null;cur=new Date(d+"T00:00:00");save();render()};
  var r1=el("div","row2"),r2=el("div","row2");r1.append(dt,am);r2.append(cs,cw);f.append(seg,r1,r2,me,ad);
  box.append(sm);renderBudget(box,mSub==="day");if(mSub!=="day")renderCal(box,L);box.append(f);
- [["exp","지출 분포",exp],["inc","수입 분포",inc]].forEach(function(q){var k=q[0],tot=q[2];if(!tot)return;var by={};
+ // 분포: 도넛 하나에 지출/수입 토글 (많으면 상위 5개 + 기타)
+ var dw=el("div","dwrap"),dseg=el("div","seg");[["exp","지출 분포"],["inc","수입 분포"]].forEach(function(p){var bt=el("button",mDist===p[0]?"on":"",p[1]);bt.onclick=function(){mDist=p[0];renderMoney()};dseg.appendChild(bt)});dw.appendChild(dseg);
+ (function(){var k=mDist,tot=k==="exp"?exp:inc;if(!tot){dw.appendChild(el("p","sub","기록이 없어요."));return}var by={};
   L.filter(function(e){return e.type===k}).forEach(function(e){by[e.cat]=(by[e.cat]||0)+e.amt});
-  var rows=Object.keys(by).map(function(id){return{c:catOf(k,id),v:by[id]}}).sort(function(a,b){return b.v-a.v}),acc=0,stops=[];
-  var dr=el("div","dr");rows.forEach(function(r){var a=acc/tot*100;acc+=r.v;stops.push(r.c.color+" "+a+"% "+acc/tot*100+"%");
+  var rows=Object.keys(by).map(function(id){return{c:catOf(k,id),v:by[id]}}).sort(function(a,b){return b.v-a.v});
+  if(rows.length>6){var rest=rows.slice(5).reduce(function(a,r){return a+r.v},0);rows=rows.slice(0,5).concat([{c:{name:"기타",color:"#9aa0a6"},v:rest}])}
+  var acc=0,stops=[],dr=el("div","dr");rows.forEach(function(r){var a=acc/tot*100;acc+=r.v;stops.push(r.c.color+" "+a+"% "+acc/tot*100+"%");
    var d=el("div"),i=el("i");i.style.background=r.c.color;d.append(i,el("span","n",r.c.name),el("span",null,won(r.v)),el("span","p",Math.round(r.v/tot*100)+"%"));dr.appendChild(d)});
-  var dn=el("div","donut");dn.style.background="conic-gradient("+stops.join(",")+")";var w=el("div","dist");w.append(dn,dr);
-  box.append(el("b",null,q[1]),w)});
+  var dn=el("div","donut");dn.style.background="conic-gradient("+stops.join(",")+")";var w=el("div","dist");w.append(dn,dr);dw.appendChild(w)})();
+ box.appendChild(dw);
  if(!L.length)box.appendChild(el("p","sub","기록이 없어요."));
  var dates=Array.from(new Set(L.map(function(e){return e.date}))).sort().reverse();
  dates.forEach(function(d){var es=L.filter(function(e){return e.date===d}),dx=es.filter(function(e){return e.type==="exp"}).reduce(function(a,e){return a+e.amt},0),dd=new Date(d+"T00:00:00");
   var h=el("div","dh");h.append(el("span",null,(dd.getMonth()+1)+"/"+dd.getDate()+" ("+DN[dd.getDay()]+")"),el("span",null,dx?"지출 "+won(dx):""));box.appendChild(h);
   es.forEach(function(e){var c=catOf(e.type,e.cat),r=el("div","me"),dot=el("span","dot");dot.style.cssText="width:10px;height:10px;border-radius:3px;flex:none;background:"+c.color;
-   var n=el("span","n",c.name);if(e.memo)n.appendChild(el("span","memo","  "+e.memo));
+   var n=el("span","n",c.name);if(e.memo)n.appendChild(el("span","memo",e.memo));
    var a=el("b",null,(e.type==="exp"?"-":"+")+won(e.amt));a.style.color=e.type==="exp"?"#e5484d":"#46a758";
-   var x=el("button","x","✕");x.onclick=function(){var rr=db.recurring.filter(function(q){return q.id===e.rid})[0];if(rr)(rr.skip=rr.skip||[]).push(e.date.slice(0,7));   /* 자동 입력된 기록을 지우면 그 달은 다시 만들지 않는다 */
-   db.money=db.money.filter(function(z){return z!==e});save();renderMoney()};
-   r.append(dot,n,a,x);box.appendChild(r)})});moneySplit(box)}
+   r.onclick=function(){openMoneyEdit(e)};   /* 눌러서 메모·금액·날짜·카테고리 수정, 삭제 */
+   r.append(dot,n,a);box.appendChild(r)})});moneySplit(box)}
 // 큰 금액을 "3.5만"처럼 줄이기
 function short(n){return n>=10000?(Math.round(n/1000)/10)+"만":n.toLocaleString("ko-KR")}
 // 현재 달 키 "YYYY-MM"
@@ -89,5 +103,5 @@ function renderCal(box,L){var y=cur.getFullYear(),mo=cur.getMonth(),g=el("div","
  box.appendChild(g)}
 // 가계부 화면(숨은 임시 상자 moneyS에 만든 것)을 위젯 칸으로 나눠 담는다: mnS 요약 / mnB 예산 / mnF 입력 / mnC 캘린더 / mnD 분포 / mnL 내역
 function moneySplit(box){var W={S:$("mnS"),B:$("mnB"),F:$("mnF"),C:$("mnC"),D:$("mnD"),L:$("mnL")};Object.keys(W).forEach(function(k){W[k].innerHTML=""});
- Array.prototype.slice.call(box.children).forEach(function(n){var c=n.className,k=c==="seg"||c==="sum3"||c.indexOf("mnav")===0?"S":c==="bud"?"B":c==="mf"?"F":c==="mo"?"C":(n.tagName==="B"||c==="dist")?"D":"L";W[k].appendChild(n)});
+ Array.prototype.slice.call(box.children).forEach(function(n){var c=n.className,k=c==="seg"||c==="sum3"||c.indexOf("mnav")===0?"S":c==="bud"?"B":c==="mf"?"F":c==="mo"?"C":(n.tagName==="B"||c==="dwrap")?"D":"L";W[k].appendChild(n)});
  Object.keys(W).forEach(function(k){if(!W[k].children.length)W[k].appendChild(el("span","sub","표시할 내용이 없어요"))})}

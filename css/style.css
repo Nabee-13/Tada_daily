@@ -218,3 +218,19 @@ li{border:0;background:var(--cell);border-radius:14px;padding:10px 12px}
 .tbl{display:grid;gap:6px;margin-top:10px}.tbl .row{align-items:center;gap:8px}.tbl i{width:10px;height:10px;border-radius:3px;flex:none}.tbl .t{flex:1;min-width:0}
 .md .an.only{opacity:.75;font-style:italic}#anP .row{flex-wrap:wrap}
 @media(max-width:759px){.tabs button{padding:14px 2px!important;font-size:14.5px!important;flex:1;min-width:0}}
+
+/* ---- 가계부 정리 ---- */
+.me{cursor:pointer;padding:9px 0;border-bottom:1px solid var(--line)}.me .n{min-width:0}.me .memo{display:block;font-size:12px;color:var(--sub);margin-top:1px}
+.dwrap{display:grid;gap:12px}.dwrap .donut{width:96px;height:96px}.dwrap .dist{gap:14px}
+.mf .row2{gap:6px}
+
+/* ---- 가계부 정리 ---- */
+.me{cursor:pointer;padding:9px 0;border-bottom:1px solid var(--line)}.me .n{min-width:0}.me .memo{display:block;font-size:12px;color:var(--sub);margin-top:1px}
+.dwrap{display:grid;gap:12px}.dwrap .donut{width:96px;height:96px}.dwrap .dist{gap:14px}
+.mf .row2{gap:6px}
+
+/* ---- 기념일 탭: 월별 블록 ---- */
+.amg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}@media(min-width:760px){.amg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.amc{background:var(--cell);border-radius:14px;padding:10px;display:grid;gap:4px;align-content:start;min-height:84px}.amc.now{outline:2px solid var(--ac)}.amc.sel .amh{color:var(--ac)}
+.amh{display:flex;align-items:center;gap:6px;background:none;font-weight:800;font-size:15px;padding:0;text-align:left}.amn{background:var(--ac);color:#fff;border-radius:999px;font-size:11px;padding:0 6px;font-weight:700}
+.ami{display:flex;align-items:center;gap:5px;background:none;padding:2px 0;text-align:left;font-size:12.5px;width:100%}.ami i{width:8px;height:8px;border-radius:50%;flex:none}.ami .amd{color:var(--sub);flex:none}.ami .amt{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

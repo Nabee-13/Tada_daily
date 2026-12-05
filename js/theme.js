@@ -8,7 +8,7 @@ function defLay(d,v){var pc=d==="pc",M=[["memo1","L",1],["memo2","L",0]];
  var P={day:[["dayB","T",1],["dayC","L",1],["dayL","L",1],["dayG","R",1],["dayS","R",1],["dayM","R",0]],
   week:[["dayB","T",1],["wkP","L",1],["wkL","L",1],["wkS","L",1],["wkG","R",1]],
   month:[["dayB","T",1],["moP","L",1],["moL","L",1],["moS","L",1],["moG","R",1]],
-  money:[["dayB","T",1],["mnS","L",1],["mnB","L",1],["mnF","L",1],["mnR","L",1],["mnC","R",1],["mnD","R",1],["mnL","R",1]]}[v].concat(M);
+  money:[["dayB","T",0],["mnS","L",1],["mnF","L",1],["mnL","L",1],["mnB","R",1],["mnC","R",1],["mnD","R",1],["mnR","R",1]]}[v].concat(v==="money"?[["memo1","L",0],["memo2","L",0]]:M);
  return P.map(function(p){return{id:p[0],z:pc?p[1]:(p[1]==="T"?"T":"L"),on:!!p[2]}})}
 
 // 시작할 때: 배치가 없으면 기본값으로, 새 위젯이 생겼으면 뒤에 추가. (옛 형식: 배열 → 일간용으로 옮김)
@@ -16,6 +16,7 @@ db.layouts=db.layouts||{};
 ["pc","phone"].forEach(function(d){var o=db.layouts[d];if(Array.isArray(o))o={day:o};o=db.layouts[d]=o||{};
  ["day","week","month","money"].forEach(function(v){var L=o[v]=(o[v]||defLay(d,v)).filter(function(b){return BLK[b.id]});   // 없어진 위젯(일기 등)은 배치에서 뺀다
   defLay(d,v).forEach(function(b){if(!L.some(function(x){return x.id===b.id}))L.push(b)})})});
+if(!db.tidy1){["pc","phone"].forEach(function(d){db.layouts[d].money=defLay(d,"money")});db.tidy1=1}   // 가계부 정리: 한 번만 새 기본 배치(요약→입력→내역→예산→달력→분포→정기결제)로
 db.presets=db.presets||[];   // 꾸미기 프리셋 (최대 5개)
 // 꾸미기 색 구조: db.theme = {sync, all:{bg,card,tx,ac}, tabs:{day,week,month,money 각각 {bg,card,tx,ac}}}
 //   sync=true  → 모든 탭이 all 색을 같이 쓴다 (동기화)   sync=false → 탭마다 자기 색(tabs[탭])을 쓴다

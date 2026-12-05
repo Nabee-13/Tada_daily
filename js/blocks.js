@@ -7,7 +7,7 @@ function renderDayMoney(){var box=$("dayM"),k=key(cur),es=db.money.filter(functi
  var qa=el("div","clf"),am=el("input");am.type="number";am.inputMode="numeric";am.placeholder="지출 금액";var cs=el("select");db.cats.exp.forEach(function(c){var o=el("option",null,c.name);o.value=c.id;cs.appendChild(o)});var ad=el("button",null,"추가");
  ad.onclick=function(){var a=Math.round(+am.value);if(!(a>0)){am.focus();return}db.money.push({id:Math.random().toString(36).slice(2),date:k,type:"exp",amt:a,cat:cs.value,memo:""});save();render()};
  qa.append(am,cs,ad);box.append(el("b",null,"오늘의 가계부"),sm,qa);
- es.forEach(function(e){var c=catOf(e.type,e.cat),r=el("div","me"),n=el("span","n",c.name),a=el("b",null,(e.type==="exp"?"-":"+")+won(e.amt));if(e.memo)n.appendChild(el("span","memo","  "+e.memo));a.style.color=e.type==="exp"?"#e5484d":"#46a758";r.append(n,a);box.appendChild(r)});
+ es.forEach(function(e){var c=catOf(e.type,e.cat),r=el("div","me"),n=el("span","n",c.name),a=el("b",null,(e.type==="exp"?"-":"+")+won(e.amt));if(e.memo)n.appendChild(el("span","memo",e.memo));a.style.color=e.type==="exp"?"#e5484d":"#46a758";r.onclick=function(){openMoneyEdit(e)};r.append(n,a);box.appendChild(r)});
  renderBudget(box,true);var go=el("button","sm","가계부에서 자세히 보기");go.onclick=function(){view="money";mSub="day";render()};box.appendChild(go)}
 // 위젯을 구역(T/L/R)에 배치하고, 편집 모드의 조작 막대(구역·이동·삭제)를 붙인다. 배치는 폰/PC 따로 저장.
 function applyLayout(){var day=["day","week","month","money"].indexOf(view)>=0,lay=day?db.layouts[dev()][view]:[],Z={T:$("zT"),L:$("zL"),R:$("zR")},bar=$("blkbar"),ZN={T:"▬ 위",L:"◧ 왼쪽",R:"◨ 오른쪽"};
