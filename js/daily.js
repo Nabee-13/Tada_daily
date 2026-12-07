@@ -123,7 +123,7 @@ function openTask(t,o){o=o||{};var R=o.rule?t:null,isNew=!t,ov=$("ov");ov.hidden
    save();ov.hidden=true;render();return}
   var tk=(dtI&&dtI.value)||key(cur),dayArr=function(k){return db.days[k]||(db.days[k]=[])};
   var tbm=!o.noTime&&toTb,put=function(it,inTb,k){(inTb?tbOf(k):dayArr(k)).push(it)};
-  if(isNew){data.id=Math.random().toString(36).slice(2);if(!tbm)data.d=false;put(data,tbm,tk)}
+  if(isNew){data.id=Math.random().toString(36).slice(2);if(!tbm)data.d=false;if(o.noTime)o.arr.push(data);else put(data,tbm,tk)}   /* 주간/월간 체크리스트는 그 목록(o.arr)에 넣는다 */
   else if(cpI&&cpI.checked){var c0=JSON.parse(JSON.stringify(t));Object.keys(data).forEach(function(k){c0[k]=data[k]});c0.id=Math.random().toString(36).slice(2);c0.d=!!tbm;delete c0.rid;put(c0,tbm,tk)}   /* 복사 */
   else{Object.keys(data).forEach(function(k){t[k]=data[k]});var wasTb=!!o.tb;
    if(wasTb===!!tbm){if(tk!==key(cur)){if(wasTb){var ta=tbOf(key(cur));ta.splice(ta.indexOf(t),1);tbOf(tk).push(t)}else sendTask(t,tk,false)}}   /* 날짜가 바뀌었으면 옮기기 */
