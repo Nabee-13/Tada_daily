@@ -20,7 +20,7 @@ function dayT(d){return(db.days[key(d)]||[]).filter(function(t){return filt==="a
 // 태그 id → 태그 객체 (없으면 "태그 없음" 기본값)
 function tagOf(id){return db.tags.filter(function(t){return t.id===id})[0]||{id:"",name:"태그 없음",color:"#6e7781"}}
 // 완료됐거나 "체크 안 해도 칠하기"를 켠 시간 할 일을 1분 단위 색칠 정보(겹치면 층별로)로 바꾼다
-function paint(T){var L=[];T.forEach(function(t){if(t.s==null||(!t.d&&!t.fill))return;var a=new Array(1440).fill(false);for(var m=Math.max(t.s,H0*60);m<Math.min(t.e,H1*60);m++)a[m-H0*60]=!t.gaps.some(function(q){return m>=q.s&&m<q.e});L.push({col:t.color||tagOf(t.tag).color,tag:t.tag,a:a})});return L}
+function paint(T){var L=[];T.forEach(function(t){if(t.s==null||(!t.d&&!t.fill))return;var a=new Array(1440).fill(false);for(var m=Math.max(t.s,H0*60);m<Math.min(t.e,H1*60);m++)a[m-H0*60]=!t.gaps.some(function(q){return m>=q.s&&m<q.e});L.push({col:tagOf(t.tag).color,tag:t.tag,a:a})});return L}
 // 전날에서 이어진 시간: 어제 시작해 오늘 시작 시각을 넘어 끝나는 할 일을, 오늘 시간표 좌표로 옮긴 사본으로 돌려준다 (시간표 색칠에만 쓴다)
 function spillT(d){var p=new Date(d.getFullYear(),d.getMonth(),d.getDate()-1),E=H1*60;return(db.days[key(p)]||[]).concat(db.tb[key(p)]||[]).filter(function(t){return t.s!=null&&t.e>E&&(filt==="all"||t.tag===filt)}).map(function(t){return Object.assign({},t,{s:Math.max(t.s,E)-1440,e:t.e-1440,gaps:(t.gaps||[]).map(function(q){return{s:q.s-1440,e:q.e-1440}})})})}
 // 10분 칸 하나의 CSS 배경(반투명 색 층들)을 만든다. 5분이면 칸의 절반만 칠해진다

@@ -18,7 +18,7 @@ function renderDay(){
   var tg=tagOf(t.tag),li=el("li",t.d?"done":""),r=el("div","r");
   var cb=el("input");cb.type="checkbox";cb.checked=t.d;cb.onchange=function(){t.d=cb.checked;save();render()};
   var dot=el("span","dot");dot.style.background=tg.color;
-  dot.style.background=t.color||tg.color;var nm2=el("span","t",(t.rid?"↻ ":"")+t.n);if(t.memo)nm2.appendChild(el("div","memo",t.memo));
+  dot.style.background=tg.color;var nm2=el("span","t",(t.rid?"↻ ":"")+t.n);if(t.memo)nm2.appendChild(el("div","memo",t.memo));
   if(t.s!=null)nm2.insertBefore(el("div","tm2",hmL(t.s)+"–"+hmL(t.e)),nm2.querySelector(".memo"));   /* 시간은 이름 아래 줄에 */
   r.append(cb,dot,nm2);var eb=el("button","sm","✎");eb.onclick=function(){openTask(t)};r.appendChild(eb);
   if(t.s!=null){var gb=el("button","sm","빈 시간");gb.onclick=function(){openGap=openGap===t.id?null:t.id;render()};r.appendChild(gb)}
@@ -56,9 +56,9 @@ function renderDay(){
   finish(Math.min(gridPend,s0),Math.max(gridPend,s0)+10)};
  mark(gridPend,gridPend);
  var oldT=g.parentNode.querySelector(".tbl");if(oldT)oldT.remove();   /* 시간표에만 칠한 일정 목록 */
- var tl=tbT(cur);if(tl.length){var bx=el("div","tbl");bx.appendChild(el("span","sub","시간표에만 칠한 일정 (체크리스트에는 없어요)"));
-  tl.forEach(function(t){var r=el("div","row"),d=el("i");d.style.background=t.color||tagOf(t.tag).color;var eb=el("button","sm","✎");eb.onclick=function(){openTask(t,{tb:true})};
-   r.append(d,el("span","t",(t.rid?"↻ ":"")+t.n),el("span","tm",hmL(t.s)+"–"+hmL(t.e)),eb);bx.appendChild(r)});g.after(bx)}
+ var tl=tbT(cur);if(tl.length){var bx=el("div","tbl");bx.appendChild(el("span","sub","시간표에만 칠한 일정 (눌러서 수정)"));var gd=el("div","tbg");   /* 태그 색 버튼 */
+  tl.forEach(function(t){var c=tagOf(t.tag).color,bt=el("button","tbb"),nm=el("b",null,(t.rid?"↻ ":"")+t.n);bt.style.background=c+"26";bt.style.borderColor=c;bt.title=tagOf(t.tag).name;
+   bt.append(nm,el("span","tm",hmL(t.s)+"–"+hmL(t.e)));bt.onclick=function(){openTask(t,{tb:true})};gd.appendChild(bt)});bx.appendChild(gd);g.after(bx)}
  var sp=spillT(cur),old=g.parentNode.querySelector(".spn");if(old)old.remove();   /* 전날에서 이어진 일정 안내 */
  if(sp.length){var sn=el("p","sub spn","어제에서 이어진 일정: "+sp.map(function(t){return t.n+" (~"+hm(t.e)+")"}).join(", "));g.after(sn)}
  var tot={};addDayMin(cur,tot);showStats($("stD"),tot)}
@@ -88,12 +88,8 @@ function openTask(t,o){o=o||{};var R=o.rule?t:null,isNew=!t,ov=$("ov");ov.hidden
   s.oninput=e.oninput=upd;clr.onclick=function(){s.value=e.value="";upd()};upd();tm.append(s,e);hr0.append(hint,clr);card.append(el("span","sub","시작 · 끝 시간"),tm,hr0);
   var nll=el("label","opt");nlI.type="checkbox";nlI.checked=!!(o.tb||(R&&R.nl)||o.nl);nll.append(nlI,document.createTextNode("체크리스트 없이 시간표에만 칠하기"));card.appendChild(nll);
   var fl=el("label","opt");fi.type="checkbox";fi.checked=!!(t&&t.fill);fl.append(fi,document.createTextNode("체크 안 해도 시간표에 칠하기 (수업·고정 일정)"));
-  var sw=el("div","sw"),drawSw=function(){sw.innerHTML="";var au=el("span","auto"+(st.color?"":" on"),"태그 색");au.onclick=function(){st.color=null;drawSw()};sw.appendChild(au);
-   PAL.forEach(function(c){var x=el("span",c===st.color?"on":"");x.style.background=c;x.onclick=function(){st.color=c;drawSw()};sw.appendChild(x)});
-   var cu2=st.color&&PAL.indexOf(st.color)<0,cu=el("span",cu2?"on":"");cu.style.background=cu2?st.color:"conic-gradient(red,yellow,lime,cyan,blue,magenta,red)";cu.onclick=function(){pk.hidden=!pk.hidden};sw.appendChild(cu)};
-  var pk=colorPicker(st.color||"#3e63dd",function(h){st.color=h;drawSw()});pk.hidden=true;drawSw();
   nlI.onchange=function(){fl.hidden=nlI.checked};fl.hidden=nlI.checked;
-  det.append(mm,fl,el("span","sub","칠해지는 색 (기본은 태그 색)"),sw,pk);
+  det.append(mm,fl);
   if(!isNew&&!R&&dtI){var cl=el("label","opt");cpI=el("input");cpI.type="checkbox";cl.append(cpI,document.createTextNode("옮기지 않고 복사 (원래 날 일정은 그대로)"));det.appendChild(cl)}
   if(isNew||R){   // 반복: 안 함 / 매일 / 매주(요일 고르기) / 매월(날짜), 시작일·종료일
    rp=el("select");(R?[["daily","매일"],["weekly","매주"],["monthly","매월"]]:[["","반복 안 함"],["daily","매일"],["weekly","매주"],["monthly","매월"]]).forEach(function(p){var q=el("option",null,p[1]);q.value=p[0];rp.appendChild(q)});rp.value=R?R.kind:"";
@@ -102,7 +98,7 @@ function openTask(t,o){o=o||{};var R=o.rule?t:null,isNew=!t,ov=$("ov");ov.hidden
    for(var dd=1;dd<=31;dd++){var q=el("option",null,"매월 "+dd+"일");q.value=dd;dm.appendChild(q)}dm.value=R?R.dom:cur.getDate();
    var shw=function(){wr.hidden=rp.value!=="weekly";dm.hidden=rp.value!=="monthly";dl.hidden=dr.hidden=!rp.value};rp.onchange=shw;shw();
    det.append(el("span","sub","반복"),rp,wr,dm,dl,dr)}
-  det.open=!!(R||(t&&(t.memo||t.color||t.fill||t.rid))||(isNew&&(o.memo||o.n)));
+  det.open=!!(R||(t&&(t.memo||t.fill||t.rid))||(isNew&&(o.memo||o.n)));
   card.appendChild(det)}
  var b=el("div","btns"),cc=el("button",null,"취소"),ok=el("button",null,"저장");cc.onclick=function(){ov.hidden=true};ok.style.background="var(--ac)";ok.style.color="#fff";
  ok.onclick=function(){var n=nm.value.trim();if(!n){nm.focus();return}var data={n:n,memo:mm.value.trim(),tag:tg.value},rk=rp?rp.value:"";
@@ -111,7 +107,7 @@ function openTask(t,o){o=o||{};var R=o.rule?t:null,isNew=!t,ov=$("ov");ov.hidden
     ns=toM(s.value);if(e.value){ne=toM(e.value);if(ne<ns)ne+=1440}else ne=ns+60;   /* 끝이 시작보다 빠르면 다음 날까지, 끝을 비우면 1시간 */
     if(ne<=ns){tell("끝나는 시간이 시작보다 늦어야 해요.");return}
     gp=((t&&t.gaps)||[]).map(function(q){return{s:Math.max(q.s,ns),e:Math.min(q.e,ne)}}).filter(function(q){return q.e>q.s})}
-   data.s=ns;data.e=ne;data.gaps=gp;data.color=st.color;data.fill=ns!=null&&fi.checked;
+   data.s=ns;data.e=ne;data.gaps=gp;data.color=null;data.fill=ns!=null&&fi.checked;
    var toTb=nlI.checked;if(toTb&&ns==null){tell("시간표에 칠하려면 시작·끝 시간을 넣어 주세요.");return}if(toTb){data.d=true;data.fill=true}}
   if(R||rk){   // 반복 규칙으로 저장
    if(rk==="weekly"&&!st.wd.length){tell("요일을 하나 이상 골라 주세요.");return}

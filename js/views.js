@@ -29,7 +29,7 @@ function renderWeek(){
 function calCell(cd,onPick,tot){var dt=cd.dt,k=key(dt),box=el("div","md"+(cd.out?" out":"")+(k===key(cur)?" sel":"")+(k===key(new Date())?" tdy":""));
  box.appendChild(el("span","n",String(dt.getDate())));
  if(!cd.out){var T=dayT(dt),dm={},dn=T.filter(function(t){return t.d});addDayMin(dt,dm);if(tot)addDayMin(dt,tot);
-  if(dn.length){var dots=el("div","dots");dn.slice(0,6).forEach(function(t){var i=el("i");i.style.background=t.color||tagOf(t.tag).color;dots.appendChild(i)});box.appendChild(dots)}
+  if(dn.length){var dots=el("div","dots");dn.slice(0,6).forEach(function(t){var i=el("i");i.style.background=tagOf(t.tag).color;dots.appendChild(i)});box.appendChild(dots)}
   if(T.length&&db.showCnt)box.appendChild(el("span",dn.length===T.length?"all":null,dn.length+"/"+T.length));
   var ks=Object.keys(dm);if(ks.length){var sum=ks.reduce(function(a,k2){return a+dm[k2]},0),bar=el("div","bar");
    ks.forEach(function(k2){var s=el("span");s.style.background=tagOf(k2).color;s.style.flex=dm[k2]/Math.max(sum,1);bar.appendChild(s)});box.appendChild(bar)}}
