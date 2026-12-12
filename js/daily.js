@@ -115,13 +115,14 @@ function openTask(t,o){o=o||{};var R=o.rule?t:null,isNew=!t,ov=$("ov");ov.hidden
    var rule=R||{id:Math.random().toString(36).slice(2),skip:[]};
    Object.keys({n:1,memo:1,tag:1,s:1,e:1,color:1,fill:1}).forEach(function(k){rule[k]=data[k]});rule.nl=!!toTb;if(toTb)rule.fill=true;
    rule.kind=rk;rule.wd=st.wd.slice().sort();rule.dom=+dm.value;rule.from=fr.value||key(cur);rule.to=to.value||"";
-   if(R)dropFuture(rule);else db.repeats.push(rule);
+   if(R){dropFuture(rule);retag(rule.id,rule.tag)}else db.repeats.push(rule);   /* 규칙의 태그를 바꾸면 이미 만들어진 모든 일정도 같이 */
    save();ov.hidden=true;render();return}
   var tk=(dtI&&dtI.value)||key(cur),dayArr=function(k){return db.days[k]||(db.days[k]=[])};
   var tbm=!o.noTime&&toTb,put=function(it,inTb,k){(inTb?tbOf(k):dayArr(k)).push(it)};
   if(isNew){data.id=Math.random().toString(36).slice(2);if(!tbm)data.d=false;if(o.noTime)o.arr.push(data);else put(data,tbm,tk)}   /* 주간/월간 체크리스트는 그 목록(o.arr)에 넣는다 */
   else if(cpI&&cpI.checked){var c0=JSON.parse(JSON.stringify(t));Object.keys(data).forEach(function(k){c0[k]=data[k]});c0.id=Math.random().toString(36).slice(2);c0.d=!!tbm;delete c0.rid;put(c0,tbm,tk)}   /* 복사 */
-  else{Object.keys(data).forEach(function(k){t[k]=data[k]});var wasTb=!!o.tb;
+  else{var oldTag=t.tag;Object.keys(data).forEach(function(k){t[k]=data[k]});if(t.rid&&data.tag!==oldTag)retag(t.rid,data.tag);   /* 반복 일정 하나의 태그를 바꾸면 반복 전체가 같이 바뀐다 */
+   var wasTb=!!o.tb;
    if(wasTb===!!tbm){if(tk!==key(cur)){if(wasTb){var ta=tbOf(key(cur));ta.splice(ta.indexOf(t),1);tbOf(tk).push(t)}else sendTask(t,tk,false)}}   /* 날짜가 바뀌었으면 옮기기 */
    else{var sa=wasTb?tbOf(key(cur)):allOf(cur);sa.splice(sa.indexOf(t),1);   /* 체크리스트 ↔ 시간표만 칠하기 바꾸기 */
     if(t.rid){var rr0=db.repeats.find(function(q){return q.id===t.rid});if(rr0)(rr0.skip=rr0.skip||[]).push(key(cur));delete t.rid}

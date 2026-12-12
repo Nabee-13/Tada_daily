@@ -1,6 +1,9 @@
 /* 반복 일정: 선택한 날짜마다(매일 / 매주 요일 / 매월 날짜) 할 일이 자동으로 생긴다 */
 db.repeats=db.repeats||[];   // [{id,n,memo,tag,s,e,color,kind:"daily|weekly|monthly",wd:[요일],dom:날짜,from,to,skip:[지운 날짜]}]
 
+// 반복 일정의 태그를 바꾸면: 규칙과, 그 규칙으로 만들어진 모든 날의 일정(지난 것·완료한 것 포함, 시간표만 칠한 일정 포함)이 같이 바뀐다
+function retag(rid,tag){var r=db.repeats.filter(function(q){return q.id===rid})[0];if(r)r.tag=tag;
+ [db.days,db.tb].forEach(function(mp){Object.keys(mp).forEach(function(k){mp[k].forEach(function(t){if(t.rid===rid)t.tag=tag})})})}
 // 규칙을 짧은 글로: "매일" / "매주 월·수" / "매월 5일"
 function repLabel(r){return r.kind==="daily"?"매일":r.kind==="weekly"?"매주 "+r.wd.map(function(i){return DN[i]}).join("·"):"매월 "+r.dom+"일"}
 
